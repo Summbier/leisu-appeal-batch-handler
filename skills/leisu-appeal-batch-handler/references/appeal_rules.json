@@ -1,0 +1,402 @@
+{
+  "schemaVersion": "appeal-rules.v1",
+  "ruleVersion": "2026-08-21.v1",
+  "language": "zh-CN",
+  "lastUpdated": "2026-08-21",
+  "description": "Machine-readable rulebook for Leisu appeal automation. This file is the structured source for category definitions, action keys, regression expectations, and future generated documentation snippets.",
+  "globalPolicies": {
+    "trustedCandidateScope": "current-page-dom",
+    "apiUse": {
+      "candidateSource": "DOM current page only",
+      "readonlySupplementOnly": true,
+      "allowUnscopedAppealListRowsForClassification": false,
+      "allowedReadOnlyEvidence": [
+        "UID cache",
+        "track evidence",
+        "ban list",
+        "community post/comment/info nearby content"
+      ]
+    },
+    "subagentPolicy": {
+      "readonlyOnly": true,
+      "mayUseChrome": false,
+      "maySubmit": false,
+      "input": "prepared JSON evidence only"
+    },
+    "submissionPolicy": {
+      "singleSubmittingAgent": true,
+      "batchByIdenticalActionOnly": true,
+      "preferredSubmitMode": "api",
+      "apiEndpoint": "/v1/admin/member/update_appeal",
+      "requiresPreSubmitDomRescan": true,
+      "requiresPayloadIdSetVerification": true,
+      "requiresPostSubmitDomDisappearanceVerification": true,
+      "uiFallbackRequiresVisibleDialogIdVerification": true
+    }
+  },
+  "actions": {
+    "category1": {
+      "result": "不处理"
+    },
+    "category2": {
+      "result": "不处理",
+      "interval": "六十天",
+      "reply": "发布联系方式"
+    },
+    "category3": {
+      "result": "不处理",
+      "interval": "三十天",
+      "reply": "账户登录或行为异常"
+    },
+    "category4": {
+      "result": "不处理",
+      "interval": "一天",
+      "manualReply": "该账号并未封禁，请通过答题进行解封"
+    },
+    "category5": {
+      "result": "不处理",
+      "interval": "六十天",
+      "reply": "违反社区版规"
+    },
+    "category6": {
+      "result": "不处理",
+      "interval": "六十天",
+      "reply": "违反社区版规"
+    },
+    "category7Handle": {
+      "result": "已处理",
+      "reason": "封禁时间久远给予一次解封",
+      "reply": "正常解封"
+    },
+    "category7NoHandle": {
+      "result": "不处理",
+      "interval": "六十天",
+      "reply": "账户登录或行为异常"
+    },
+    "category8Handle": {
+      "result": "已处理",
+      "reason": "未发现设备异常，给予解封",
+      "reply": "正常解封"
+    },
+    "category8NoHandle": {
+      "result": "不处理",
+      "interval": "六十天",
+      "reply": "账户登录或行为异常"
+    },
+    "category9TimeLongHandle": {
+      "result": "已处理",
+      "reason": "封禁时间久远给予一次解封",
+      "reply": "正常解封"
+    },
+    "category9LostRecordHandle": {
+      "result": "已处理",
+      "reason": "违规记录丢失",
+      "reply": "正常解封"
+    },
+    "category9HumanMistakeHandle": {
+      "result": "已处理",
+      "reason": "人工误封",
+      "reply": "正常解封"
+    },
+    "category9MachineMistakeHandle": {
+      "result": "已处理",
+      "reason": "机审误封",
+      "reply": "正常解封"
+    },
+    "category9NormalOnceHandle": {
+      "result": "已处理",
+      "reason": "正常解封一次",
+      "reply": "正常解封"
+    },
+    "category9ContactNoHandle60": {
+      "result": "不处理",
+      "interval": "六十天",
+      "reply": "发布联系方式"
+    },
+    "category9ContactNoHandle30": {
+      "result": "不处理",
+      "interval": "三十天",
+      "reply": "发布联系方式"
+    }
+  },
+  "categories": [
+    {
+      "key": "category1",
+      "name": "第一类：未封禁用户",
+      "evidenceScope": "table",
+      "priority": 10,
+      "definition": "用户列昵称下方没有封禁标识。",
+      "candidateLogic": "hasBanMarker == false",
+      "defaultActionKey": "category1",
+      "batchable": true
+    },
+    {
+      "key": "category2",
+      "name": "第二类：长期封禁发布联系方式用户",
+      "evidenceScope": "table",
+      "priority": 40,
+      "definition": "红色长期封禁标识，等级 1-19，封禁时间早于 2025 年，封禁备注含发布联系方式。",
+      "candidateLogic": "red ban marker && 1 <= level <= 19 && banYear < 2025 && ban remark contains 发布联系方式",
+      "defaultActionKey": "category2",
+      "batchable": true
+    },
+    {
+      "key": "category3",
+      "name": "第三类：账号注销用户",
+      "evidenceScope": "table",
+      "priority": 30,
+      "definition": "封禁备注包含账号注销。",
+      "candidateLogic": "ban remark contains 账号注销",
+      "defaultActionKey": "category3",
+      "batchable": true
+    },
+    {
+      "key": "category4",
+      "name": "第四类：短封用户",
+      "evidenceScope": "table",
+      "priority": 50,
+      "definition": "用户昵称下方封字图标为粉色。",
+      "candidateLogic": "pink ban marker",
+      "defaultActionKey": "category4",
+      "batchable": true
+    },
+    {
+      "key": "category5",
+      "name": "第五类：黑名单用户",
+      "evidenceScope": "table",
+      "priority": 100,
+      "definition": "用户昵称前出现黑色黑字图标。",
+      "candidateLogic": "hasBlackMarker == true",
+      "defaultActionKey": "category5",
+      "batchable": true
+    },
+    {
+      "key": "category6",
+      "name": "第六类：合买代开用户",
+      "evidenceScope": "table",
+      "priority": 90,
+      "definition": "用户昵称前出现红色费字图标，或封禁备注包含合买代开。",
+      "candidateLogic": "hasFeeMarker == true || ban remark contains 合买代开",
+      "defaultActionKey": "category6",
+      "batchable": true
+    },
+    {
+      "key": "category7",
+      "name": "第七类：远古封禁用户",
+      "evidenceScope": "track-recent-month",
+      "priority": 60,
+      "definition": "封禁备注包含批量操作或操作，且冒号后为人名拼音。",
+      "candidateLogic": "ban remark matches /(批量操作|操作).*[:：]\\s*[A-Za-z]+/",
+      "batchable": "only by final action",
+      "decisions": [
+        {
+          "name": "handle",
+          "when": "one or more devices; every device account count is 1-2; every useful device date span is >= 3 days",
+          "actionKey": "category7Handle"
+        },
+        {
+          "name": "no-handle",
+          "when": "any device account count >= 3, or any useful device date span <= 2 days",
+          "actionKey": "category7NoHandle"
+        },
+        {
+          "name": "manual-review",
+          "when": "no devices, missing account counts, missing date spans, or evidence cannot be parsed",
+          "actionKey": null
+        }
+      ]
+    },
+    {
+      "key": "category8",
+      "name": "第八类：疑似代理用户",
+      "evidenceScope": "track-near-half-year",
+      "priority": 80,
+      "definition": "封禁备注包含设备风险、行为异常或 ip异常。",
+      "candidateLogic": "ban remark matches /(设备风险|行为异常|ip异常|IP异常)/",
+      "batchable": "only by final action",
+      "decisions": [
+        {
+          "name": "handle",
+          "when": "every parsed device account count == 1",
+          "actionKey": "category8Handle"
+        },
+        {
+          "name": "no-handle",
+          "when": "any parsed device account count >= 2",
+          "actionKey": "category8NoHandle"
+        },
+        {
+          "name": "manual-review",
+          "when": "no devices, missing account counts, API failure, or evidence cannot be parsed",
+          "actionKey": null
+        }
+      ]
+    },
+    {
+      "key": "category9",
+      "name": "第九类：2025 发布联系方式长期封禁用户",
+      "evidenceScope": "ban-list-content-track",
+      "priority": 20,
+      "definition": "红色长期封禁标识；封禁时间在 2025-01-01 至 2025-12-31；封禁备注包含发布联系方式；优先级低于黑名单、合买代开、疑似代理。",
+      "candidateLogic": "red long-ban marker && banYear == 2025 && reason contains 发布联系方式 && not category5/category6/category8",
+      "batchable": "only by identical actionKey",
+      "manualReviewGuards": [
+        "direct 11-digit phone number",
+        "疑似联系方式",
+        "missing devices",
+        "API failure",
+        "unparsed device account count",
+        "undefined source/action scene",
+        "image evidence exists but was not OCR or visually checked and no other explicit text evidence decides the case"
+      ]
+    }
+  ],
+  "category9": {
+    "requiredEvidence": [
+      "appeal row fields",
+      "all pages of long-ban rows from user ban list",
+      "main long-ban record matching appeal ban time",
+      "source",
+      "final operator",
+      "near-half-year device account counts",
+      "community/comment/info nearby content when source requires it"
+    ],
+    "contentClassification": {
+      "明确联系方式": [
+        "微信",
+        "QQ",
+        "5-10位纯数字QQ号",
+        "手机号暗语",
+        "网址",
+        "二维码",
+        "群号",
+        "公众号",
+        "绿泡泡",
+        "上车+字母数字",
+        "爱心/地球等明确微信暗语"
+      ],
+      "疑似联系方式": [
+        "可疑字母数字组合但无法确认",
+        "可疑暗语但缺乏上下文",
+        "图片或附件未能完成识别"
+      ],
+      "未发布联系方式": [
+        "已检查可用文本和图片且未检测到联系方式"
+      ],
+      "违规记录为空": [
+        "申诉行或主封禁记录违规发言为空"
+      ],
+      "exceptions": [
+        "直接 11 位手机号属于明确联系方式，但必须人工复核，不进入自动提交"
+      ]
+    },
+    "sources": {
+      "聊天室": {
+        "sourceCodes": [2],
+        "scenarios": [
+          {
+            "when": "明确联系方式 && 操作人非(0) && 长封次数 > 2",
+            "actionKey": "category9ContactNoHandle60"
+          },
+          {
+            "when": "明确联系方式 && 操作人非(0) && 长封次数 <= 2 && 所有设备账号数 == 1",
+            "actionKey": "category9TimeLongHandle"
+          },
+          {
+            "when": "明确联系方式 && 操作人非(0) && 长封次数 <= 2 && 任一设备账号数 >= 2 && 等级 < 20",
+            "actionKey": "category9ContactNoHandle60"
+          },
+          {
+            "when": "明确联系方式 && 操作人非(0) && 长封次数 <= 2 && 任一设备账号数 >= 2 && 等级 >= 20",
+            "actionKey": "category9ContactNoHandle30"
+          },
+          {
+            "when": "明确联系方式 && 操作人为(0) && 长封次数 <= 2 && 所有设备账号数 <= 3",
+            "actionKey": "category9TimeLongHandle"
+          },
+          {
+            "when": "明确联系方式 && 操作人为(0) && (长封次数 > 2 || 任一设备账号数 > 3)",
+            "actionKey": "category9ContactNoHandle60"
+          },
+          {
+            "when": "违规记录为空 && 操作人为(0) && 长封次数 <= 2 && 所有设备账号数 <= 3",
+            "actionKey": "category9LostRecordHandle"
+          },
+          {
+            "when": "违规记录为空 && 操作人为(0) && 任一设备账号数 > 3",
+            "actionKey": "category9ContactNoHandle60"
+          },
+          {
+            "when": "违规记录为空 && 操作人为(0) && 长封次数 > 2 && 无设备 > 3 风险",
+            "actionKey": null,
+            "manualReview": true
+          },
+          {
+            "when": "违规记录为空 && 操作人非(0) && (长封次数 > 3 || 任一设备账号数 > 3)",
+            "actionKey": "category9ContactNoHandle60"
+          },
+          {
+            "when": "违规记录为空 && 操作人非(0) && 长封次数 <= 3 && 所有设备账号数 <= 3",
+            "actionKey": "category9LostRecordHandle"
+          },
+          {
+            "when": "未发布联系方式 && 违规记录不为空 && 操作人非(0)",
+            "actionKey": "category9HumanMistakeHandle"
+          },
+          {
+            "when": "未发布联系方式 && 违规记录不为空 && 操作人为(0)",
+            "actionKey": "category9MachineMistakeHandle"
+          }
+        ]
+      },
+      "社区/社区评论/资讯": {
+        "sourceCodes": [1, 3, 4],
+        "scenarios": [
+          {
+            "when": "社区评论 && 操作人为(0)",
+            "actionKey": null,
+            "manualReview": true
+          },
+          {
+            "when": "社区或资讯 && 操作人为(0)",
+            "actionKey": null,
+            "manualReview": true,
+            "abnormalScene": true
+          },
+          {
+            "when": "明确联系方式 && 操作人非(0) && 任一设备账号数 > 1",
+            "actionKey": "category9ContactNoHandle30"
+          },
+          {
+            "when": "明确联系方式 && 操作人非(0) && 长封次数 > 2 && 所有设备账号数 <= 1",
+            "actionKey": "category9ContactNoHandle60"
+          },
+          {
+            "when": "明确联系方式 && 操作人非(0) && 长封次数 <= 2 && 所有设备账号数 <= 1",
+            "actionKey": "category9TimeLongHandle"
+          },
+          {
+            "when": "未发布联系方式 && 已核验封禁记录及附近内容均无联系方式",
+            "actionKey": "category9NormalOnceHandle"
+          }
+        ]
+      }
+    }
+  },
+  "maintenance": {
+    "onCategoryAddedOrChanged": [
+      "update this JSON rulebook first",
+      "update references/appeal_rules.md",
+      "update project docs/leisu-appeal-handling-rules.md",
+      "append the user manual maintenance record",
+      "add or update regression cases",
+      "run scripts/run_appeal_regression_tests.mjs"
+    ],
+    "minimumRegressionCoverage": [
+      "one positive and one negative/priority case for table-only categories",
+      "handle/no-handle/manual cases for track categories",
+      "every category 9 actionKey",
+      "manual-review guards for direct-phone, suspicious-contact, missing-device, API-failure, and undefined source scenes"
+    ]
+  }
+}

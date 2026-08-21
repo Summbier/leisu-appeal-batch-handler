@@ -1,0 +1,436 @@
+{
+  "schemaVersion": "appeal-regression-cases.v1",
+  "updatedAt": "2026-08-21",
+  "notes": [
+    "All fixtures are synthetic/anonymized and should not contain real user nicknames, UID, phone numbers, device IDs, or original violation text.",
+    "Expected values test the helper's current rule implementation against the machine-readable rulebook."
+  ],
+  "tableCases": [
+    {
+      "id": "T001",
+      "description": "Category 1: no ban marker",
+      "row": {
+        "appealId": "T001",
+        "fixedText": "T001 user_a Lv.12",
+        "bodyText": "无 - appeal text 未处理",
+        "hasBanMarker": false,
+        "hasBlackMarker": false,
+        "hasFeeMarker": false,
+        "level": 12,
+        "markers": []
+      },
+      "expectedActionGroup": "category1"
+    },
+    {
+      "id": "T002",
+      "description": "Category 2: pre-2025 long ban, level 1-19, published contact",
+      "row": {
+        "appealId": "T002",
+        "fixedText": "T002 user_b Lv.9 封",
+        "bodyText": "2024-10-01 10:00:00 {\"reason\":\"发布联系方式\"} operator - appeal 未处理",
+        "hasBanMarker": true,
+        "hasBlackMarker": false,
+        "hasFeeMarker": false,
+        "level": 9,
+        "markers": [{ "text": "封", "backgroundColor": "rgb(255, 0, 0)", "className": "el-tooltip danger item" }]
+      },
+      "expectedActionGroup": "category2"
+    },
+    {
+      "id": "T003",
+      "description": "Category 3: account cancellation",
+      "row": {
+        "appealId": "T003",
+        "fixedText": "T003 user_c Lv.8 封",
+        "bodyText": "2026-01-01 10:00:00 {\"reason\":\"账号注销\"} operator - appeal 未处理",
+        "hasBanMarker": true,
+        "hasBlackMarker": false,
+        "hasFeeMarker": false,
+        "level": 8,
+        "markers": [{ "text": "封", "backgroundColor": "rgb(255, 0, 0)", "className": "el-tooltip danger item" }]
+      },
+      "expectedActionGroup": "category3"
+    },
+    {
+      "id": "T004",
+      "description": "Category 4: pink short-ban marker",
+      "row": {
+        "appealId": "T004",
+        "fixedText": "T004 user_d Lv.18 封",
+        "bodyText": "2026-05-01 10:00:00 {\"reason\":\"短期封禁\"} appeal 未处理",
+        "hasBanMarker": true,
+        "hasBlackMarker": false,
+        "hasFeeMarker": false,
+        "level": 18,
+        "markers": [{ "text": "封", "backgroundColor": "rgb(255, 80, 160)", "className": "el-tooltip danger1 item" }]
+      },
+      "expectedActionGroup": "category4"
+    },
+    {
+      "id": "T005",
+      "description": "Category 5: blacklist marker has priority over category 9 shape",
+      "row": {
+        "appealId": "T005",
+        "fixedText": "T005 黑 user_e Lv.22 封 contact text",
+        "bodyText": "2025-03-01 10:00:00 {\"reason\":\"发布联系方式\"} appeal 未处理",
+        "hasBanMarker": true,
+        "hasBlackMarker": true,
+        "hasFeeMarker": false,
+        "level": 22,
+        "markers": [{ "text": "封", "backgroundColor": "rgb(255, 0, 0)", "className": "el-tooltip danger item" }]
+      },
+      "expectedActionGroup": "category5or6"
+    },
+    {
+      "id": "T006",
+      "description": "Category 6: fee marker",
+      "row": {
+        "appealId": "T006",
+        "fixedText": "T006 费 user_f Lv.20 封",
+        "bodyText": "2026-03-01 10:00:00 {\"reason\":\"其它\"} appeal 未处理",
+        "hasBanMarker": true,
+        "hasBlackMarker": false,
+        "hasFeeMarker": true,
+        "level": 20,
+        "markers": [{ "text": "封", "backgroundColor": "rgb(255, 0, 0)", "className": "el-tooltip danger item" }]
+      },
+      "expectedActionGroup": "category5or6"
+    }
+  ],
+  "candidateCases": [
+    {
+      "id": "C007",
+      "description": "Category 7 candidate",
+      "row": {
+        "appealId": "C007",
+        "fixedText": "C007 user_g Lv.10 封",
+        "bodyText": "2022-01-01 10:00:00 {\"reason\":\"批量操作：zhangsan\"} appeal 未处理",
+        "hasBanMarker": true,
+        "hasBlackMarker": false,
+        "hasFeeMarker": false,
+        "level": 10,
+        "markers": [{ "text": "封", "backgroundColor": "rgb(255, 0, 0)", "className": "el-tooltip danger item" }]
+      },
+      "expectedTrackCandidate": "category7"
+    },
+    {
+      "id": "C008",
+      "description": "Category 8 candidate",
+      "row": {
+        "appealId": "C008",
+        "fixedText": "C008 user_h Lv.15 封",
+        "bodyText": "2026-01-01 10:00:00 {\"reason\":\"设备风险\"} appeal 未处理",
+        "hasBanMarker": true,
+        "hasBlackMarker": false,
+        "hasFeeMarker": false,
+        "level": 15,
+        "markers": [{ "text": "封", "backgroundColor": "rgb(255, 0, 0)", "className": "el-tooltip danger item" }]
+      },
+      "expectedTrackCandidate": "category8"
+    },
+    {
+      "id": "C009",
+      "description": "Category 9 candidate",
+      "row": {
+        "appealId": "C009",
+        "fixedText": "C009 user_i Lv.25 封",
+        "bodyText": "2025-06-01 10:00:00 {\"reason\":\"发布联系方式\"} appeal 未处理",
+        "hasBanMarker": true,
+        "hasBlackMarker": false,
+        "hasFeeMarker": false,
+        "level": 25,
+        "markers": [{ "text": "封", "backgroundColor": "rgb(255, 0, 0)", "className": "el-tooltip danger item" }]
+      },
+      "expectedCategory9Candidate": true
+    }
+  ],
+  "trackCases": [
+    {
+      "id": "R007-H",
+      "description": "Category 7 handle",
+      "evidence": {
+        "appealId": "R007-H",
+        "category": "category7",
+        "devices": [
+          { "device": "dev_a", "count": 1, "dateSpanDays": 8 },
+          { "device": "dev_b", "count": 2, "dateSpanDays": 3 }
+        ]
+      },
+      "expectedDecision": "handle",
+      "expectedActionKey": "category7Handle"
+    },
+    {
+      "id": "R007-N",
+      "description": "Category 7 no-handle for 3+ accounts",
+      "evidence": {
+        "appealId": "R007-N",
+        "category": "category7",
+        "devices": [{ "device": "dev_c", "count": 3, "dateSpanDays": 10 }]
+      },
+      "expectedDecision": "noHandle",
+      "expectedActionKey": "category7NoHandle"
+    },
+    {
+      "id": "R007-M",
+      "description": "Category 7 manual for missing span",
+      "evidence": {
+        "appealId": "R007-M",
+        "category": "category7",
+        "devices": [{ "device": "dev_d", "count": 1 }]
+      },
+      "expectedDecision": "manualReview",
+      "expectedActionKey": null
+    },
+    {
+      "id": "R008-H",
+      "description": "Category 8 handle",
+      "evidence": {
+        "appealId": "R008-H",
+        "category": "category8",
+        "devices": [{ "device": "dev_e", "count": 1 }]
+      },
+      "expectedDecision": "handle",
+      "expectedActionKey": "category8Handle"
+    },
+    {
+      "id": "R008-N",
+      "description": "Category 8 no-handle for 2+ accounts",
+      "evidence": {
+        "appealId": "R008-N",
+        "category": "category8",
+        "devices": [{ "device": "dev_f", "count": 2 }]
+      },
+      "expectedDecision": "noHandle",
+      "expectedActionKey": "category8NoHandle"
+    },
+    {
+      "id": "R008-M",
+      "description": "Category 8 manual for no devices",
+      "evidence": {
+        "appealId": "R008-M",
+        "category": "category8",
+        "devices": []
+      },
+      "expectedDecision": "manualReview",
+      "expectedActionKey": null
+    }
+  ],
+  "category9Cases": [
+    {
+      "id": "N9-CHAT-EXPLICIT-LOW-RISK",
+      "description": "Chatroom explicit contact, operator not zero, <=2 long bans, all devices 1",
+      "evidence": {
+        "appealId": "N9-CHAT-EXPLICIT-LOW-RISK",
+        "level": 24,
+        "source": 2,
+        "sourceLabel": "聊天室",
+        "longBanCount": 2,
+        "mainOperatorIsZero": false,
+        "contentAssessment": { "classification": "明确联系方式", "autoClassifiable": "是", "directPhone": false, "snippets": ["加微 abc123"] },
+        "deviceSummary": { "invalid": false, "devices": [{ "device": "dev_g", "count": 1 }], "allCountsEqualOne": true, "allCountsLessOrEqualOne": true, "allCountsLessOrEqualThree": true, "anyCountGreaterThanOne": false, "anyCountGreaterOrEqualTwo": false, "anyCountGreaterThanThree": false }
+      },
+      "expectedActionKey": "category9TimeLongHandle"
+    },
+    {
+      "id": "N9-CHAT-EXPLICIT-COUNT3",
+      "description": "Chatroom explicit contact, operator not zero, long-ban count >2",
+      "evidence": {
+        "appealId": "N9-CHAT-EXPLICIT-COUNT3",
+        "level": 20,
+        "source": 2,
+        "sourceLabel": "聊天室",
+        "longBanCount": 3,
+        "mainOperatorIsZero": false,
+        "contentAssessment": { "classification": "明确联系方式", "autoClassifiable": "是", "directPhone": false, "snippets": ["qq 123456"] },
+        "deviceSummary": { "invalid": false, "devices": [{ "device": "dev_h", "count": 1 }], "allCountsEqualOne": true, "allCountsLessOrEqualOne": true, "allCountsLessOrEqualThree": true, "anyCountGreaterThanOne": false, "anyCountGreaterOrEqualTwo": false, "anyCountGreaterThanThree": false }
+      },
+      "expectedActionKey": "category9ContactNoHandle60"
+    },
+    {
+      "id": "N9-CHAT-EXPLICIT-HIGH-LEVEL-DEVICE2",
+      "description": "Chatroom explicit contact, high level with device 2 accounts",
+      "evidence": {
+        "appealId": "N9-CHAT-EXPLICIT-HIGH-LEVEL-DEVICE2",
+        "level": 21,
+        "source": 2,
+        "sourceLabel": "聊天室",
+        "longBanCount": 2,
+        "mainOperatorIsZero": false,
+        "contentAssessment": { "classification": "明确联系方式", "autoClassifiable": "是", "directPhone": false, "snippets": ["上车 abc123"] },
+        "deviceSummary": { "invalid": false, "devices": [{ "device": "dev_i", "count": 2 }], "allCountsEqualOne": false, "allCountsLessOrEqualOne": false, "allCountsLessOrEqualThree": true, "anyCountGreaterThanOne": true, "anyCountGreaterOrEqualTwo": true, "anyCountGreaterThanThree": false }
+      },
+      "expectedActionKey": "category9ContactNoHandle30"
+    },
+    {
+      "id": "N9-CHAT-EMPTY-ZERO",
+      "description": "Chatroom empty record, operator zero, <=2 long bans, all devices <=3",
+      "evidence": {
+        "appealId": "N9-CHAT-EMPTY-ZERO",
+        "level": 11,
+        "source": 2,
+        "sourceLabel": "聊天室",
+        "longBanCount": 2,
+        "mainOperatorIsZero": true,
+        "banMessage": "",
+        "mainRecord": { "message": "" },
+        "contentAssessment": { "classification": "违规记录为空", "autoClassifiable": "人工复核", "directPhone": false, "recordIsEmpty": true, "snippets": [] },
+        "deviceSummary": { "invalid": false, "devices": [{ "device": "dev_j", "count": 3 }], "allCountsEqualOne": false, "allCountsLessOrEqualOne": false, "allCountsLessOrEqualThree": true, "anyCountGreaterThanOne": true, "anyCountGreaterOrEqualTwo": true, "anyCountGreaterThanThree": false }
+      },
+      "expectedActionKey": "category9LostRecordHandle"
+    },
+    {
+      "id": "N9-CHAT-NOCONTACT-ZERO",
+      "description": "Chatroom non-empty record without contact, operator zero",
+      "evidence": {
+        "appealId": "N9-CHAT-NOCONTACT-ZERO",
+        "level": 12,
+        "source": 2,
+        "sourceLabel": "聊天室",
+        "longBanCount": 1,
+        "mainOperatorIsZero": true,
+        "contentAssessment": { "classification": "未发布联系方式", "autoClassifiable": "否", "directPhone": false, "recordIsEmpty": false, "snippets": ["普通聊天内容"] },
+        "deviceSummary": { "invalid": false, "devices": [{ "device": "dev_k", "count": 1 }], "allCountsEqualOne": true, "allCountsLessOrEqualOne": true, "allCountsLessOrEqualThree": true, "anyCountGreaterThanOne": false, "anyCountGreaterOrEqualTwo": false, "anyCountGreaterThanThree": false }
+      },
+      "expectedActionKey": "category9MachineMistakeHandle"
+    },
+    {
+      "id": "N9-COMMUNITY-EXPLICIT-LOW-RISK",
+      "description": "Community explicit contact, <=2 long bans, all devices <=1",
+      "evidence": {
+        "appealId": "N9-COMMUNITY-EXPLICIT-LOW-RISK",
+        "level": 25,
+        "source": 1,
+        "sourceLabel": "社区",
+        "longBanCount": 2,
+        "mainOperatorIsZero": false,
+        "contentAssessment": { "classification": "明确联系方式", "autoClassifiable": "是", "directPhone": false, "snippets": ["公众号 abc"] },
+        "deviceSummary": { "invalid": false, "devices": [{ "device": "dev_l", "count": 1 }], "allCountsEqualOne": true, "allCountsLessOrEqualOne": true, "allCountsLessOrEqualThree": true, "anyCountGreaterThanOne": false, "anyCountGreaterOrEqualTwo": false, "anyCountGreaterThanThree": false }
+      },
+      "expectedActionKey": "category9TimeLongHandle"
+    },
+    {
+      "id": "N9-COMMUNITY-DEVICE2",
+      "description": "Community-like explicit contact with any device >1",
+      "evidence": {
+        "appealId": "N9-COMMUNITY-DEVICE2",
+        "level": 25,
+        "source": 3,
+        "sourceLabel": "资讯",
+        "longBanCount": 1,
+        "mainOperatorIsZero": false,
+        "contentAssessment": { "classification": "明确联系方式", "autoClassifiable": "是", "directPhone": false, "snippets": ["vx abc123"] },
+        "deviceSummary": { "invalid": false, "devices": [{ "device": "dev_m", "count": 2 }], "allCountsEqualOne": false, "allCountsLessOrEqualOne": false, "allCountsLessOrEqualThree": true, "anyCountGreaterThanOne": true, "anyCountGreaterOrEqualTwo": true, "anyCountGreaterThanThree": false }
+      },
+      "expectedActionKey": "category9ContactNoHandle30"
+    },
+    {
+      "id": "N9-COMMENT-ZERO-MANUAL",
+      "description": "Community comment operator zero must be manual review",
+      "evidence": {
+        "appealId": "N9-COMMENT-ZERO-MANUAL",
+        "level": 32,
+        "source": 4,
+        "sourceLabel": "社区评论",
+        "longBanCount": 1,
+        "mainOperatorIsZero": true,
+        "contentAssessment": { "classification": "明确联系方式", "autoClassifiable": "是", "directPhone": false, "snippets": ["微信 abc123"] },
+        "deviceSummary": { "invalid": false, "devices": [{ "device": "dev_n", "count": 1 }], "allCountsEqualOne": true, "allCountsLessOrEqualOne": true, "allCountsLessOrEqualThree": true, "anyCountGreaterThanOne": false, "anyCountGreaterOrEqualTwo": false, "anyCountGreaterThanThree": false }
+      },
+      "expectedActionKey": null,
+      "expectedDecision": "manualReview"
+    },
+    {
+      "id": "N9-DIRECT-PHONE-MANUAL",
+      "description": "Direct 11-digit phone number exception",
+      "evidence": {
+        "appealId": "N9-DIRECT-PHONE-MANUAL",
+        "level": 30,
+        "source": 2,
+        "sourceLabel": "聊天室",
+        "longBanCount": 1,
+        "mainOperatorIsZero": false,
+        "contentAssessment": { "classification": "明确联系方式", "autoClassifiable": "人工复核", "directPhone": true, "snippets": ["13812345678"] },
+        "deviceSummary": { "invalid": false, "devices": [{ "device": "dev_o", "count": 1 }], "allCountsEqualOne": true, "allCountsLessOrEqualOne": true, "allCountsLessOrEqualThree": true, "anyCountGreaterThanOne": false, "anyCountGreaterOrEqualTwo": false, "anyCountGreaterThanThree": false }
+      },
+      "expectedActionKey": null,
+      "expectedDecision": "manualReview"
+    },
+    {
+      "id": "N9-SUSPICIOUS-MANUAL",
+      "description": "Suspicious contact stays manual review",
+      "evidence": {
+        "appealId": "N9-SUSPICIOUS-MANUAL",
+        "level": 15,
+        "source": 2,
+        "sourceLabel": "聊天室",
+        "longBanCount": 2,
+        "mainOperatorIsZero": false,
+        "contentAssessment": { "classification": "疑似联系方式", "autoClassifiable": "人工复核", "directPhone": false, "snippets": ["可疑字母数字"] },
+        "deviceSummary": { "invalid": false, "devices": [{ "device": "dev_p", "count": 1 }], "allCountsEqualOne": true, "allCountsLessOrEqualOne": true, "allCountsLessOrEqualThree": true, "anyCountGreaterThanOne": false, "anyCountGreaterOrEqualTwo": false, "anyCountGreaterThanThree": false }
+      },
+      "expectedActionKey": null,
+      "expectedDecision": "manualReview"
+    },
+    {
+      "id": "N9-CHAT-STANDALONE-QQ-NUMBER",
+      "description": "Standalone 5-10 digit QQ number is explicit contact",
+      "evidence": {
+        "appealId": "N9-CHAT-STANDALONE-QQ-NUMBER",
+        "level": 12,
+        "source": 2,
+        "sourceLabel": "聊天室",
+        "longBanCount": 1,
+        "mainOperatorIsZero": false,
+        "banMessage": "931948842",
+        "mainRecord": { "message": "931948842", "source": 2 },
+        "deviceSummary": { "invalid": false, "devices": [{ "device": "dev_q", "count": 1 }], "allCountsEqualOne": true, "allCountsLessOrEqualOne": true, "allCountsLessOrEqualThree": true, "anyCountGreaterThanOne": false, "anyCountGreaterOrEqualTwo": false, "anyCountGreaterThanThree": false }
+      },
+      "expectedActionKey": "category9TimeLongHandle",
+      "expectedDecision": "handle"
+    }
+  ],
+  "contentCases": [
+    {
+      "id": "K001",
+      "text": "加微 abc123",
+      "expectedClassification": "明确联系方式",
+      "expectedAutoClassifiable": "是",
+      "expectedDirectPhone": false
+    },
+    {
+      "id": "K002",
+      "text": "一三八一二三四五六七八",
+      "expectedClassification": "明确联系方式",
+      "expectedAutoClassifiable": "是",
+      "expectedDirectPhone": false
+    },
+    {
+      "id": "K003",
+      "text": "13812345678",
+      "expectedClassification": "明确联系方式",
+      "expectedAutoClassifiable": "人工复核",
+      "expectedDirectPhone": true
+    },
+    {
+      "id": "K004",
+      "text": "普通聊天内容，没有联系方式",
+      "expectedClassification": "未发布联系方式",
+      "expectedAutoClassifiable": "否",
+      "expectedDirectPhone": false
+    },
+    {
+      "id": "K005",
+      "text": "931948842",
+      "expectedClassification": "明确联系方式",
+      "expectedAutoClassifiable": "是",
+      "expectedDirectPhone": false
+    },
+    {
+      "id": "K006",
+      "text": "-0.25到-0.75，明显诱主，😝，020313",
+      "expectedClassification": "未发布联系方式",
+      "expectedAutoClassifiable": "否",
+      "expectedDirectPhone": false
+    }
+  ]
+}

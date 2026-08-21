@@ -1,0 +1,4 @@
+interface:
+  display_name: "Leisu Appeal Batch Handler"
+  short_description: "Nine-category Leisu appeal batching"
+  default_prompt: "Use $leisu-appeal-batch-handler to classify nine-category Leisu admin appeal records and batch-submit identical actions."
